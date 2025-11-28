@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ラボCafe 参加者の声 | ケアコラボ</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* --- CSS変数定義 --- */
+      :root {
+        --bg-color: #e3f0fa;
+        --text-main: #5a5a5a;
+        --text-large: #6f6f6f;
+        --accent-blue: #006eaa;
+
+        /* 装飾色の順番を変更: Blue -> Yellow -> Pink */
+        --color-1: #008ccd; /* 青 */
+        --color-2: #ffe66e; /* 黄 */
+        --color-3: #f09ba0; /* ピンク */
+
+        /* グラデーション定義 */
+        --main-grad: linear-gradient(
+          135deg,
+          var(--color-1),
+          var(--color-2),
+          var(--color-3)
+        );
+
+        /* グラスモーフィズム設定 */
+        --glass-bg: rgba(255, 255, 255, 0.92);
+        --glass-blur: 12px;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "IBM Plex Sans JP", sans-serif;
+        color: var(--text-main);
+        background-color: var(--bg-color);
+        overflow-x: hidden;
+      }
+
+      /* --- 背景レイヤー --- */
+      #background-layer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        overflow: hidden;
+        filter: blur(3px);
+      }
+
+      .floating-image {
+        position: absolute;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        object-fit: cover;
+        animation: floatAround infinite alternate ease-in-out;
+        opacity: 0.6;
+      }
+
+      @keyframes floatAround {
+        0% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        100% {
+          transform: translate(var(--move-x), var(--move-y))
+            rotate(var(--rotate));
+        }
+      }
+
+      /* --- コンテンツレイヤー --- */
+      #content-layer {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+      }
+
+      /* --- ヘッダーデザイン --- */
+      header {
+        text-align: center;
+        padding: 100px 20px 80px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+      }
+
+      /* h1タイトル設定 */
+      h1 {
+        margin: 0;
+        position: relative;
+        letter-spacing: 0.05em;
+
+        /* すりガラス背景 */
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+
+        /* レイアウト */
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        padding: 30px 80px;
+        border-radius: 50px;
+        box-shadow: 0 10px 40px rgba(0, 110, 170, 0.1);
+
+        /* 疑似要素でボーダーを作るためnone */
+        border: none;
+      }
+
+      /* グラデーションボーダー */
+      h1::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50px;
+        padding: 4px; /* ボーダーの太さ */
+
+        background: var(--main-grad);
+
+        -webkit-mask: linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+
+        pointer-events: none;
+      }
+
+      /* h1内のテキストスタイル */
+      .h1-sub {
+        font-size: 1.5rem;
+        color: var(--text-main);
+        font-weight: 500;
+        margin-bottom: 5px;
+        line-height: 1.2;
+      }
+
+      .h1-main {
+        font-size: 3rem;
+        color: var(--accent-blue);
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      /* タイトル下の3点ドット */
+      .header-dots-bottom {
+        display: flex;
+        gap: 12px;
+        margin-top: 15px;
+      }
+      .header-dots-bottom span {
+        display: block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      /* 色の順番は変数の定義順に従う */
+      .header-dots-bottom span:nth-child(1) {
+        background: var(--color-1);
+      }
+      .header-dots-bottom span:nth-child(2) {
+        background: var(--color-2);
+      }
+      .header-dots-bottom span:nth-child(3) {
+        background: var(--color-3);
+      }
+
+      /* サブタイトル */
+      .subtitle {
+        font-size: 1.1rem;
+        color: var(--text-main);
+        margin-top: 30px;
+        font-weight: 500;
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(5px);
+        display: inline-block;
+        padding: 10px 30px;
+        border-radius: 50px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      /* --- カードコンテナ --- */
+      .cards-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 40px 150px;
+        display: flex;
+        flex-direction: column;
+        gap: 80px;
+      }
+
+      /* --- グラスモーフィズムカード --- */
+      .glass-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(var(--glass-blur));
+        -webkit-backdrop-filter: blur(var(--glass-blur));
+
+        border-radius: 30px;
+        padding: 60px;
+
+        width: 80%;
+        position: relative;
+
+        opacity: 0;
+        transform: translateY(40px);
+        transition: all 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+        border-left-width: 6px;
+        border-left-style: solid;
+
+        box-shadow: 0 15px 40px -5px rgba(0, 68, 107, 0.1);
+      }
+
+      /* --- 吹き出しのしっぽ（共通設定） --- */
+      .glass-card::after {
+        content: "";
+        position: absolute;
+        width: 0;
+        height: 0;
+        border-style: solid;
+        bottom: -35px;
+        filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.05));
+        z-index: -1;
+      }
+
+      /* 奇数番目：左寄せ & 左下吹き出し */
+      .glass-card:nth-child(odd) {
+        align-self: flex-start;
+      }
+      .glass-card:nth-child(odd)::after {
+        left: 80px;
+        bottom: -25px;
+        border-width: 30px 40px 0 0;
+        border-color: var(--glass-bg) transparent transparent transparent;
+        transform: rotate(-10deg);
+      }
+
+      /* 偶数番目：右寄せ & 右下吹き出し */
+      .glass-card:nth-child(even) {
+        align-self: flex-end;
+      }
+      .glass-card:nth-child(even)::after {
+        right: 80px;
+        bottom: -25px;
+        border-width: 30px 0 0 40px;
+        border-color: var(--glass-bg) transparent transparent transparent;
+        transform: rotate(10deg);
+      }
+
+      /* 3色の装飾 */
+      .glass-card.accent-1 {
+        border-left-color: var(--color-1);
+      }
+      .glass-card.accent-2 {
+        border-left-color: var(--color-2);
+      }
+      .glass-card.accent-3 {
+        border-left-color: var(--color-3);
+      }
+
+      /* アニメーション後の状態 */
+      .glass-card.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .glass-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 50px -10px rgba(0, 68, 107, 0.15);
+      }
+
+      .glass-card p {
+        margin: 0;
+        font-size: 1.15rem;
+        line-height: 2;
+        letter-spacing: 0.08em;
+        font-weight: 400;
+      }
+
+      footer {
+        text-align: center;
+        padding: 60px;
+        color: var(--text-large);
+        font-size: 0.9rem;
+        background: linear-gradient(
+          to top,
+          rgba(255, 255, 255, 0.8),
+          transparent
+        );
+      }
+
+      /* スマホ対応 */
+      @media (max-width: 768px) {
+        header {
+          padding: 100px 10px 60px;
+        }
+        h1 {
+          padding: 30px 20px;
+          width: 90%;
+        }
+        .h1-sub {
+          font-size: 1.1rem;
+        }
+        .h1-main {
+          font-size: 1.8rem;
+        }
+
+        .cards-container {
+          padding: 0 20px 100px;
+        }
+
+        .glass-card {
+          width: 100%;
+          align-self: center !important;
+          padding: 40px 30px;
+          border-radius: 30px;
+        }
+
+        .glass-card:nth-child(odd)::after {
+          left: 50px;
+        }
+        .glass-card:nth-child(even)::after {
+          right: 50px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="background-layer"></div>
+
+    <div id="content-layer">
+      <header>
+        <h1>
+          <span class="h1-sub">ラボCafe</span>
+          <span class="h1-main">参加者の皆さまの声</span>
+        </h1>
+
+        <div class="header-dots-bottom">
+          <span></span><span></span><span></span>
+        </div>
+
+        <div class="subtitle">ー Connecting Thoughts, Expanding Care. ー</div>
+      </header>
+
+      <div class="cards-container" id="cards-area"></div>
+
+      <footer>
+        <p>© Care Collabo Labo Cafe</p>
+      </footer>
+    </div>
+
+    <script>
+      // --- 1. 背景画像の生成 ---
+      const bgLayer = document.getElementById("background-layer");
+      const totalImages = 74;
+      let imageIndices = Array.from({ length: totalImages }, (_, i) => i);
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+      }
+      imageIndices = shuffle(imageIndices);
+
+      const displayCount = 50;
+      const cols = 5;
+      const rows = 10;
+      const cellWidth = 100 / cols;
+      const cellHeight = 100 / (rows / 1.5);
+
+      for (let i = 0; i < displayCount; i++) {
+        const imgIndex = imageIndices[i];
+        const img = document.createElement("img");
+        img.src = `https://raw.githubusercontent.com/care-collabo/images/main/labocafe-participants/labocafe-${imgIndex}.png`;
+        img.className = "floating-image";
+
+        const colIndex = i % cols;
+        const rowIndex = Math.floor(i / cols);
+
+        const offsetX = (Math.random() * 0.8 - 0.3) * cellWidth;
+        const offsetY = (Math.random() * 0.7 - 0.2) * cellHeight;
+
+        const left = colIndex * cellWidth + offsetX;
+        const top = rowIndex * cellHeight + offsetY;
+
+        img.style.left = `${left}%`;
+        img.style.top = `${top}%`;
+
+        const size = 250 + Math.random() * 100;
+        img.style.width = `${size}px`;
+        img.style.height = "auto";
+
+        const moveX = (Math.random() - 0.5) * 50;
+        const moveY = (Math.random() - 0.5) * 50;
+        const rotate = (Math.random() - 0.5) * 10;
+        const duration = 20 + Math.random() * 30;
+
+        img.style.setProperty("--move-x", `${moveX}px`);
+        img.style.setProperty("--move-y", `${moveY}px`);
+        img.style.setProperty("--rotate", `${rotate}deg`);
+        img.style.animationDuration = `${duration}s`;
+        img.style.animationDelay = `${Math.random() * -30}s`;
+
+        bgLayer.appendChild(img);
+      }
+
+      // --- 2. テキストカードの生成（満足度順） ---
+      const rawText = `
+ありがとうございました！
+また参加させて頂きます！
+引き続きよろしくお願いいたします！
+
+楽しく、学びある時間をありがとうございました。
+今後ともよろしくお願いします！
+
+ありがとうございました！とても参考になりました。
+まだまだ一部の機能の限定的な使い方しかできていないので、学びと気づきが多かったです。この場を作っていただき、ありがとうございます。
+本日の内容は早速、試してみます！！
+また、ラボcafe参加させていただきます！
+
+ケアコラボの導入により業務削減ができています。
+使いやすい仕様に変更され続けるところも大変感謝しております。
+
+先日はコラボカフェありがとうございました！大変ためになるアイデアばかりで目から鱗でした。
+
+これまで発展してこられたのも、ケアコラボさんのおかげです。
+皆さんと様々な対話の機会をいただき、本当にありがとうございました。
+
+ありがとうございました。
+次回のテーマも興味あります！今後ともよろしくお願い致します。
+
+いつも情報提供ありがとうございます😊
+今後のテーマも気になりますね。
+引き続き、よろしくお願いいたします。
+
+こちらこそ先日はラボCafeへのお誘いありがとうございました☺️
+ケアコラボ社の皆さんのおかげで楽しく参加することが出来ました。
+今後も引き続きよろしくお願い致します。
+
+架空ユーザーのテンプレートとしての使用は目から鱗でした。
+
+1dayシートにあらかじめ、記録する内容を入れておく。
+それを毎回活用することで、記録内容が統一されること。必要な記録（加算に関わる内容）も、記録内容を事前作っておくことで、漏れもなくなる。
+基本の必要な記録の入力を1dayシートにすることで、統一と漏れがなくなり、また時間も短縮できることはとても参考になりました。
+その他、架空の利用者さん作成などなど、とても参考になる情報が多かったです。
+
+メモ機能は老眼でスマホ入力が難しい職員も音声入力できてありがたいなと思いました。
+
+家族公開にあたり、アクシデントの公開や毎日の様子があまり変わらない方の公開がとても迷うと感じましたが、事前にアクシデントも公開しますと伝えてあれば有りなのかな？とも感じました。
+まだまだ悩みが多いところでは有りますが、参考にしていきたいと思いました。
+
+先輩ユーザーとして参加しましたが、他の事業所の方の意見も聞けて、自分たちのルールなどの見直しを考えるいいきっかけになりました。
+
+知らない機能をしれたり他の施設の使い方などが知れて良かったです。
+
+他の方のやり方など聞いて、文が多くなくても、写真や動画で様子が伝わる事を知ったり、話しを聞けてとても参考になりました。
+
+参加させていただきありがとうございました。他の事業所さんのお話を聞かせていただき、もう少し気軽に家族公開できても良いのかなと思いました。
+どうしても家族さんがどう感じるか？嫌な思いをしてしまわないか？を考えすぎてしまっているところもあるのかなぁと。
+でも、家族さんとも一緒に情報を共有して、その方をサポートする仲間と考えればいいのかと、今日のラボcafeでヒントをいただきました。ありがとうございました。
+
+他の事業者様がどのように記録しているのか、また家族公開にしていてよかった点などいろいろな話を聞けて今後に役立てたいと思います。
+
+他施設の活用方法やアドバイスを聞くことができたこと自体が有難い機会でした。
+自法人内での話し合いでは見えない客観的な視点で考えられるきっかけになり、今後法人内で進めていく上でのヒントや推進力になりました。
+先輩法人の皆さんも親身に耳を傾けてくださり、ケアコラボの皆さんもいつも悩んで相談する私たちに寄り添って言葉を伝えて下さって、ありがとうございます。
+
+先輩ユーザーさんやケアコラボの職員さんに具体的な使用方法だったり、改善点等をお聞きする事ができとても勉強になりました。ありがとうございました。
+
+チームタイムラインの表形式の検索は知らなかったので、便利な機能を知ることが出来て良かったです。
+
+ご参加させていただきありがとうございます！他法人様の使用方法や活用方法について学ことができました。
+
+実際にケアコラボを活用している事業所の方々のお話が聴けたのはとても良かったです。どんな考えや想いがあるのかを共有させて頂けました。ラボCafeの様な場で相談する事が出来るのはとても良かったです！
+
+参加法人さんの悩みを懐かしく思い、先輩ユーザーの皆さんのお話しをうかがって、新しい発見もあり、楽しかったです。
+
+まだケアコラボの活用をできていない部分も多くあり、業務改善に活用できると感じた。家族公開についてはこれから検討するため取り入れている事業所さんの利用方法なども参考にしながら進めたい。
+
+他の事業所さんの声がきけて、面白かったです。
+
+他法人の取り組みを教えていただけるだけでなく、どのような部分に懸念点を感じているのかを知ることが出来ました。
+自分は入職時からケアコラボを使用していたため、気付くことのできなかった部分にも気づくことが出来たので、とても有意義な時間となりました。
+
+他の施設のコラボの活用や悩み等も知り改めて考えることができました。
+
+参加法人さんのお名前からも、非常に楽しみにしておりましたが、想像以上にイメージのつくお話をお聞きできて、とても実践的でよい時間となりました。
+同じ道具を使う仲間として、こうして繋がれることは非常に光栄であり、有益ですね。ケアコラボさんに感謝です。
+
+先輩方のお話を聞き、これから頑張っていこうと思いました！端末の充実も課題ですし、引き継ぎの仕方も勉強になりました。
+
+記録数の表形式のカウントなど、実際の管理場面で非常に役立つ内容を知れました。また、家族公開機能のルールについても非常に興味深かったです。
+
+内容を細かく入力せずに、動画や写真を多く載せてみようかと思いました。
+
+特別支援学校を卒業されて、今年度からの利用者の保護者から、ケアコラボのことをお褒めいただきました。「写真が見られてうれしくて毎日楽しみにしている」とのことでした。ご家族公開は、素晴らしいサービスだと実感しました。
+
+貴重なお時間ありがとうございました。他法人様の運用方法等を確認できて非常に有意義な時間でした。
+
+各法人の様々な記録のやり方がわかって参考になりました。
+
+なるほどなぁ！って、気づきが、何度もありましたね。今のカタチを築くまでにも相当な試行錯誤があったものとわかりますね。
+で、まだまだ進化の途中。ということも。記録としての法令遵守しながらも能率、効率よい作業の追求。凄いと思いました。
+看護小規模多機能、さまざまなサービスの提供があることから難しい文野だと思います。
+また、参加させていただき、現状の通所にも取り入れるべきことは導入し、来年度開設の看多機に活かしていける内容でした。ありがとうございます。
+
+このような機会に参加させていただき、ありがとうございました。他事業所さまのケアコラボの活用の仕方などもお聞きでき参考になりました。
+
+すでに使っていらっしゃる先輩のお話を聞くことができたので、興味深くお話を聞かせていただきました。あっという間の１時間でした。
+
+活用方法が各法人様に合わせた活用をしているので参考にしたいと思いました。
+
+他法人の活用事例を生で聞けて、とても参考になりました。自分たちでも取り入れていこうとなる事例もあり、今後に活かせそうです。
+
+色々の運用方法の話が聞けて参考になりました。加算の「1dayシート」への追加は、早速設定しました。
+
+運用できるルール作りというポイントをつかめた気がします。
+
+他事業所、他法人の障害分野の利用状況を確認できたことが何より良かったです。
+
+いろんな使い方をしている施設のご意見が聞けて貴重な時間となりました。
+
+本日は貴重な機会に参加させていただき、本当にありがたく思っております。
+やはり、一事業所では発想にも限界があり、ICT推進者だけでは厳しいものもありますので、今回、このような機会でメンバーも新たな気付きに繋がりましたし、定期的に是非こうしたユーザーの繋がりを設定いただけると嬉しいです。是非、よろしくお願いいたします。
+
+多くの法人の話を伺えて、色々な使い方があることがわかり良かったです。
+
+今回も楽しく、また新たなヒントを得られ有意義な時間でした。
+
+これから導入するにあたり、実際使用している様子が聞けてイメージがわきました。また、同種の施設同士の交流機会は、他施設の取り組み方など参考になりとても有効な場だと思いました。
+
+他の施設の使用方法を伺える貴重な時間となりました。まだまだ使いこなせていない部分が多いので、参考にしていきたいと思いました。ありがとうございました。
+
+とても楽しく参加できました💡
+
+今回は3法人の方々と少しでも取り組みやお話しができたことは個人的に良い時間になったと思います。今回特養と有料のラボcafeということでもう少し入所系施設ならではの悩みや意見交換ができるともっと有意義になったと感じました。外国の方もケアコラボが使えるようにしている配慮などは今後参考にさせていただく部分だと感じました。
+
+使っていないサービスの効果をうかがえるのは良かった。同じサービス種別でなければ、参加についての効果は薄かったかもしれませんね！
+
+初めての参加でしたが、楽しくできました。
+
+小多機の内容ゆえ、わからないところもありましたが参考になりました。次はぜひグループホームもお願い致します。
+
+導入直前ということもあり、実際に運用されている方々の話が聞けてより、イメージしやすくなりました。現場リーダーもトラブルがないかと質問し、あまりトラブルが無い事を聞いて、少し安心したとの事でした。
+本当にお誘い頂きありがとうございました。
+
+リアルな使い方の話がお聞きできてとても良かったです！
+
+実際に運用されている事業所の方と話ができたことで、活用のイメージが掴みやすくなりました。
+現状こちらで使用している記録ソフトにはない機能として、「利用者家族側の都合で記録を閲覧できる」ことを優先的に考慮したいのでその点で非常に興味を持ちました。ありがとうございました。
+
+まだケアコラボを完全に導入できていない状態ではありましたが、色々な方のご意見を伺うことができ、とてもタメになることばかりで参加できて良かったです。
+実績もそうですがもっと活躍できる場面がたくさんある可能性を秘めてるので1日でも早く導入していきたいと思いました。
+
+加算要件の維持・管理の苦労が共通課題とわかって嬉しかったです（苦笑）！
+
+ケアコラボの運用の話だけでなく、事業の運営の話も出来て、自分の事業所だけでないことが分かり少し肩の荷が下りました。看多機が全国的まだまだ少なく、他法人の看多機さんと交流が出来て良かったです。
+
+いつもお世話になります。リアルタイムでお会いすることのない、他地域の方とお話しできました。いいですね👍いろいろなお話を聞けて良かったです。みんな悩んでいる笑（私も）
+
+ケアコラボの使いかたと離れた加算の話題にもかかわらず色々なお話を聞かせていただき有難うございました。
+
+ケアコラボの機能を活用できていない自覚がありつつも、なかなか改善に取り組めていませんでした。今日の機会が良いきっかけになると思います。
+
+訪問看護のアカウントを作成してリアルタイムでの記録をしていることを知ることができた。知らない機能の使い方を知ることができた。
+
+他施設での使用方法や、外部との連携について知ることができて勉強になりました。
+
+他法人がどのようにケアコラボを使用しているかを知ることができて参考になった。特に訪問看護の方もログインして頂いているのは興味深かった。
+
+実際に運用されている事業所の取り組み内容を聞けて非常に参考になりました。デイなどの日中サービスと特養などの入所系では使用方法が違い興味深かったです。
+
+皆さんがどのように活用しているのかがわかり、とても良かった。
+新規で利用を検討している、あるいは利用し始めたばかり、運用面で悩みを抱えている方の解決にもつながるかと思うので、ぜひ継続していただきたい。
+
+意見交換の場、ありがたいです。ありがとうございました。
+
+ケアコラボ社さんの社内の雰囲気が伝わり、素敵でした。
+
+色々な事業所の方とリアルな感じで話せたのがよかったです。
+自分達の取り組みを言葉にすることで、「こうやってやればいいじゃん！」みたいな気づきがお互いにできていくのだろうなと感じました！ケアコラボがつながりのきかっけになると思わなかったので、これもご縁だなと思います。ありがとうございます！また参加したいです。
+
+施設によってケアコラボの活用方法がいろいろあり工夫しているように思えました。互いに情報交換する機会を作っていただきありがとうございました。
+
+具体的な使い方について知る機会となり、非常に有意義でした。また、システムの運用だけではなく、実務でも相談・共有できる関係性が作れそうなことは大きな収穫となりました。
+
+他地域の他事業所との具体的な話（記録、請求、指示書の管理など）ができてよかったです。運用にあたっての基礎的な話も出て、日々の業務を如何に効率的にできるか法人内で実践していきたいと思います。貴重な時間ありがとうございました。
+
+どの施設の方も工夫がすごくて勉強になります。今後も交流会を大切にしたいと思いました。
+
+弊社より早くケアコラボを導入されている事業者様のお話が聞けたことがとても勉強となった。１時間では足りないくらいの気持ちとなった。
+
+ちょっと愚痴っぽいお話をしてしまいましたが、スッキリしました。皆さんのお話しも参考になり楽しかったです。
+`;
+
+      const comments = rawText
+        .split(/\n\s*\n/)
+        .filter((text) => text.trim() !== "");
+      const cardsArea = document.getElementById("cards-area");
+
+      const positiveKeywords = [
+        "ありがとう",
+        "感謝",
+        "良かった",
+        "参考になり",
+        "目から鱗",
+        "助かり",
+        "楽しかった",
+        "有意義",
+        "素晴らしい",
+        "できた",
+        "嬉しい",
+        "勉強になり",
+        "ヒント",
+        "前向き",
+        "好き",
+      ];
+
+      let commentObjects = comments.map((text) => {
+        let score = 0;
+        positiveKeywords.forEach((word) => {
+          if (text.includes(word)) {
+            score += 5;
+          }
+        });
+        score += text.length * 0.05;
+        return { text: text, score: score };
+      });
+
+      commentObjects.sort((a, b) => b.score - a.score);
+
+      commentObjects.forEach((item, index) => {
+        const comment = item.text;
+        const div = document.createElement("div");
+
+        const accentType = (index % 3) + 1;
+
+        div.className = `glass-card accent-${accentType}`;
+
+        const p = document.createElement("p");
+        p.innerHTML = comment.replace(/\n/g, "<br>");
+        div.appendChild(p);
+
+        cardsArea.appendChild(div);
+      });
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.1, rootMargin: "0px 0px -50px 0px" }
+      );
+
+      setTimeout(() => {
+        document
+          .querySelectorAll(".glass-card")
+          .forEach((card) => observer.observe(card));
+      }, 300);
+    </script>
+  </body>
+</html>
